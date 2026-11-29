@@ -6,14 +6,21 @@ import { Award, TrendingUp, TrendingDown } from 'lucide-react';
 import { SectionHeader, InsightCallout } from './ReportSharedUI';
 import { formatMetricValue } from '../../../../utils/reportingCalculations';
 
-export default function ReportFollowersSection({ platforms = [], leaderCards = [], timeline = [], brandFilter = 'all' }) {
+export default function ReportFollowersSection({
+  platforms = [],
+  leaderCards = [],
+  timeline = [],
+  brandFilter = 'all',
+}) {
   const [selectedPlatformHistory, setSelectedPlatformHistory] = useState('facebook');
 
   const matchesBrand = (brandName) => {
     if (brandFilter === 'all') return true;
     const b = brandName.toLowerCase();
     if (brandFilter === 'orange_telco') return b.includes('orange cameroun');
-    if (brandFilter === 'orange_money') return b.includes('orange money') || b.includes('momo') || b.includes('wave');
+    if (brandFilter === 'orange_money') {
+      return b.includes('orange money') || b.includes('momo') || b.includes('wave');
+    }
     if (brandFilter === 'orange_business') return b.includes('business');
     return true;
   };
@@ -23,12 +30,12 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
       title: 'Historique Facebook (S43 – S47)',
       lines: [
         { key: 'followersOrangeFb', name: 'Orange Cameroun', color: '#FF7900' },
-        { key: 'followersMtnFb', name: 'MTN Cameroun', color: '#FFCC00' },
+        { key: 'followersMtnFb', name: 'MTN Cameroun', color: '#F59E0B' },
       ],
     },
     instagram: {
       title: 'Historique Instagram Orange Cameroun (S43 – S47)',
-      lines: [{ key: 'followersOrangeIg', name: 'Orange Cameroun IG', color: '#E4405F' }],
+      lines: [{ key: 'followersOrangeIg', name: 'Orange Cameroun IG', color: '#E11D48' }],
     },
     linkedin: {
       title: 'Historique LinkedIn Orange Cameroun (S43 – S47)',
@@ -39,7 +46,7 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
   const activeChart = chartSeriesConfig[selectedPlatformHistory];
 
   return (
-    <div className="space-y-6 animate-fade">
+    <div className="space-y-5 animate-fade">
       <SectionHeader
         eyebrow="Communautés & Parts d’audience · Page 2"
         title="Évolution des Followers par Plateforme"
@@ -47,44 +54,51 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
         periodLabel="16 – 22 novembre 2026"
       />
 
-      {/* 4 Leader Cards en haut (fidèles au pied de page 2 du Template PDF) */}
+      {/* 4 Leader Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-        {leaderCards.map((card) => (
-          <div key={card.platform} className="rpt-card p-4 flex flex-col justify-between gap-2">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                Leader {card.platform}
-              </span>
-              <Award size={15} style={{ color: card.accent }} />
-            </div>
-            <div>
-              <div className="rpt-display text-2xl font-extrabold text-white rpt-num">
-                {formatMetricValue(card.followers)}
+        {leaderCards.map((card) => {
+          const textAccent =
+            card.accent === '#FFCC00' || card.accent === '#F59E0B' ? '#B45309' : card.accent;
+          return (
+            <div key={card.platform} className="rpt-card p-4 flex flex-col justify-between gap-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Leader {card.platform}
+                </span>
+                <Award size={15} style={{ color: textAccent }} />
               </div>
-              <div className="text-xs font-bold mt-0.5" style={{ color: card.accent }}>
-                {card.leader}
+              <div>
+                <div className="text-2xl font-black text-slate-900 rpt-num">
+                  {formatMetricValue(card.followers)}
+                </div>
+                <div className="text-xs font-bold mt-0.5" style={{ color: textAccent }}>
+                  {card.leader}
+                </div>
               </div>
+              <div className="text-[11px] text-slate-500 leading-snug">{card.note}</div>
             </div>
-            <div className="text-[11px] text-slate-400 leading-snug">{card.note}</div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
-      {/* 6 Blocs Plateformes fidèles à la page 2 du PDF */}
+      {/* 6 Blocs Plateformes */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {platforms.map((plat) => {
           const filteredRows = plat.rows.filter((r) => matchesBrand(r.brand));
           return (
             <div key={plat.id} className="rpt-card overflow-hidden flex flex-col">
-              <div className="px-4 py-3 border-b border-white/[0.08] bg-[#10141E] flex items-center justify-between">
+              <div className="px-4 py-3 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: plat.color }} />
-                  <h3 className="rpt-display text-lg font-bold uppercase text-white tracking-wide">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full"
+                    style={{ backgroundColor: plat.color }}
+                  />
+                  <h3 className="rpt-display text-lg font-extrabold uppercase text-slate-900 tracking-wide">
                     {plat.name}
                   </h3>
                 </div>
-                <span className="text-[11px] text-slate-400">
-                  Leader : <strong className="text-slate-200">{plat.leader}</strong>
+                <span className="text-[11px] text-slate-500">
+                  Leader : <strong className="text-slate-800">{plat.leader}</strong>
                 </span>
               </div>
 
@@ -105,9 +119,9 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
                       const isPos = hasEvol && row.evol > 0;
                       const isNeg = hasEvol && row.evol < 0;
                       const brandDotColor = row.family?.includes('MTN')
-                        ? '#FFCC00'
+                        ? '#F59E0B'
                         : row.family?.includes('CAMTEL')
-                        ? '#0084FF'
+                        ? '#0066CC'
                         : row.family?.includes('Orange')
                         ? '#FF7900'
                         : '#94A3B8';
@@ -115,32 +129,42 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
                       return (
                         <tr
                           key={row.brand}
-                          className={row.highlight ? 'bg-[#FF7900]/[0.06]' : ''}
+                          className={row.highlight ? 'bg-[#FFF8F2]' : ''}
                         >
-                          <td className="rpt-num text-slate-500 font-bold w-8">{row.rank}</td>
+                          <td className="rpt-num text-slate-400 font-bold w-8">{row.rank}</td>
                           <td>
                             <div className="flex items-center gap-2">
                               <span
                                 className="w-2 h-2 rounded-full shrink-0"
                                 style={{ backgroundColor: brandDotColor }}
                               />
-                              <span className={row.highlight ? 'font-bold text-white' : 'text-slate-300'}>
+                              <span
+                                className={
+                                  row.highlight
+                                    ? 'font-bold text-slate-900'
+                                    : 'text-slate-700 font-medium'
+                                }
+                              >
                                 {row.brand}
                               </span>
                             </div>
                           </td>
-                          <td className="text-right rpt-num text-slate-300">
+                          <td className="text-right rpt-num text-slate-600">
                             {formatMetricValue(row.base)}
                           </td>
                           <td className="text-right rpt-num">
                             {!hasEvol ? (
-                              <span className="text-slate-500 italic text-[11px]">
+                              <span className="text-slate-400 italic text-[11px]">
                                 {row.missingLabel || 'Non disponible'}
                               </span>
                             ) : (
                               <span
                                 className={`inline-flex items-center gap-1 font-bold ${
-                                  isPos ? 'text-emerald-400' : isNeg ? 'text-rose-400' : 'text-slate-400'
+                                  isPos
+                                    ? 'text-emerald-600'
+                                    : isNeg
+                                    ? 'text-rose-600'
+                                    : 'text-slate-500'
                                 }`}
                               >
                                 {isPos && <TrendingUp size={11} />}
@@ -149,9 +173,9 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
                               </span>
                             )}
                           </td>
-                          <td className="text-right rpt-num font-bold text-white">
+                          <td className="text-right rpt-num font-bold text-slate-900">
                             {row.total === null || row.total === undefined ? (
-                              <span className="text-slate-500 italic font-normal text-[11px]">
+                              <span className="text-slate-400 italic font-normal text-[11px]">
                                 {row.missingLabel || 'Non disponible'}
                               </span>
                             ) : (
@@ -166,7 +190,7 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
               </div>
 
               {plat.note && (
-                <div className="px-4 py-2 text-[11px] text-slate-400 bg-white/[0.02] border-t border-white/[0.06]">
+                <div className="px-4 py-2 text-[11px] text-slate-500 bg-slate-50 border-t border-slate-100">
                   {plat.note}
                 </div>
               )}
@@ -182,10 +206,12 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF7900]">
               Courbe Historique de Croissance
             </div>
-            <h3 className="rpt-display text-xl font-bold uppercase text-white">{activeChart.title}</h3>
+            <h3 className="rpt-display text-xl font-extrabold uppercase text-slate-900">
+              {activeChart.title}
+            </h3>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#0B0D12] p-1 rounded-lg border border-white/10">
+          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg border border-slate-200">
             {[
               { id: 'facebook', label: 'Facebook' },
               { id: 'instagram', label: 'Instagram' },
@@ -195,10 +221,10 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
                 key={tab.id}
                 type="button"
                 onClick={() => setSelectedPlatformHistory(tab.id)}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors cursor-pointer ${
                   selectedPlatformHistory === tab.id
-                    ? 'bg-[#FF7900] text-white'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-[#FF7900] text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {tab.label}
@@ -210,21 +236,22 @@ export default function ReportFollowersSection({ platforms = [], leaderCards = [
         <div className="h-60 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={timeline} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" />
-              <XAxis dataKey="label" stroke="#64748B" tick={{ fill: '#94A3B8', fontSize: 11 }} />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+              <XAxis dataKey="label" tick={{ fill: '#64748B', fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis
-                stroke="#64748B"
                 domain={['auto', 'auto']}
-                tick={{ fill: '#94A3B8', fontSize: 11 }}
+                tick={{ fill: '#64748B', fontSize: 11 }}
+                axisLine={false}
+                tickLine={false}
                 tickFormatter={(v) => formatMetricValue(v)}
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: '#0F131D',
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  borderRadius: 10,
+                  backgroundColor: '#16213E',
+                  borderColor: '#FF7900',
+                  borderRadius: 8,
                   fontSize: 12,
-                  color: '#F8FAFC',
+                  color: '#FFFFFF',
                 }}
                 formatter={(val, name) => [formatMetricValue(val), name]}
               />

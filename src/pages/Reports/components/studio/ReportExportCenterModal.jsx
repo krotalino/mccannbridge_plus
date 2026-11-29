@@ -60,7 +60,6 @@ export default function ReportExportCenterModal({
       doc.rect(0, 0, w, 3, 'F');
     };
 
-    // Page 1 : Couverture fidèle au Template PDF
     paintDarkBg();
     doc.setTextColor(255, 121, 0);
     doc.setFontSize(12);
@@ -203,7 +202,6 @@ export default function ReportExportCenterModal({
       return slide;
     };
 
-    // Slide 1 : Cover
     const s1 = addDarkSlide('');
     s1.addText('MCCANN DOUALA × ORANGE CAMEROUN', { x: 0.8, y: 1.4, w: 10, fontSize: 13, bold: true, color: 'FF7900' });
     s1.addText('RAPPORT HEBDOMADAIRE\nPERFORMANCES RÉSEAUX SOCIAUX', { x: 0.8, y: 2.0, w: 11, fontSize: 38, bold: true, color: 'FFFFFF' });
@@ -327,7 +325,7 @@ export default function ReportExportCenterModal({
       throw new Error('Zone visuelle introuvable pour la capture.');
     }
     const canvas = await html2canvas(target, {
-      backgroundColor: '#0B0D12',
+      backgroundColor: '#F6F7FB',
       scale: 2,
       useCORS: true,
     });
@@ -356,13 +354,13 @@ export default function ReportExportCenterModal({
   };
 
   const content = (
-    <div className="rpt-card w-full max-w-3xl overflow-hidden border border-white/15 shadow-2xl">
-      <div className="px-6 py-4 border-b border-white/[0.08] bg-[#10141E] flex items-center justify-between">
+    <div className="bg-white rounded-2xl w-full max-w-3xl overflow-hidden border border-slate-200 shadow-2xl">
+      <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <div>
           <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF7900]">
             Centre d’Exports Multi-Formats · Section 8
           </div>
-          <h3 className="rpt-display text-2xl font-extrabold uppercase text-white">
+          <h3 className="rpt-display text-2xl font-extrabold uppercase text-slate-900">
             Exporter le Rapport ({dataset.meta.periodLabel})
           </h3>
         </div>
@@ -370,7 +368,7 @@ export default function ReportExportCenterModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 cursor-pointer"
+            className="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-600 cursor-pointer"
           >
             <X size={18} />
           </button>
@@ -381,7 +379,7 @@ export default function ReportExportCenterModal({
         {/* Sélecteur de format */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           {[
-            { id: 'pdf', label: 'PDF Officiel', icon: FileText, desc: 'Charte sombre Orange' },
+            { id: 'pdf', label: 'PDF Officiel', icon: FileText, desc: 'Charte Orange' },
             { id: 'pptx', label: 'PowerPoint (.pptx)', icon: Presentation, desc: 'Slides Comité' },
             { id: 'xlsx', label: 'Excel (.xlsx)', icon: Table, desc: 'Onglets structurés' },
             { id: 'png', label: 'Image HD (.png)', icon: ImageIcon, desc: 'Capture vue active' },
@@ -395,13 +393,13 @@ export default function ReportExportCenterModal({
                 onClick={() => setFormat(opt.id)}
                 className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                   active
-                    ? 'bg-[#FF7900]/15 border-[#FF7900] text-white'
-                    : 'bg-[#191E2B] border-white/[0.08] text-slate-300 hover:border-white/25'
+                    ? 'bg-[#FFF8F2] border-[#FF7900] text-slate-900 ring-1 ring-[#FF7900]'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
                 }`}
               >
-                <Icon size={18} className={active ? 'text-[#FF7900]' : 'text-slate-400'} />
+                <Icon size={18} className={active ? 'text-[#FF7900]' : 'text-slate-500'} />
                 <div className="text-xs font-bold mt-2">{opt.label}</div>
-                <div className="text-[10.5px] text-slate-400">{opt.desc}</div>
+                <div className="text-[10.5px] text-slate-500">{opt.desc}</div>
               </button>
             );
           })}
@@ -410,7 +408,7 @@ export default function ReportExportCenterModal({
         {/* Sélection des rubriques */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-bold uppercase tracking-wider text-slate-300">
+            <span className="font-bold uppercase tracking-wider text-slate-700">
               Rubriques à inclure ({selectedSections.length}/{EXPORT_SECTIONS.length})
             </span>
             <button
@@ -420,7 +418,7 @@ export default function ReportExportCenterModal({
                   selectedSections.length === EXPORT_SECTIONS.length ? [] : EXPORT_SECTIONS.map((s) => s.id)
                 )
               }
-              className="text-[#FF7900] font-semibold cursor-pointer"
+              className="text-[#FF7900] font-bold cursor-pointer"
             >
               {selectedSections.length === EXPORT_SECTIONS.length ? 'Tout désélectionner' : 'Tout sélectionner'}
             </button>
@@ -432,7 +430,9 @@ export default function ReportExportCenterModal({
               return (
                 <label
                   key={sec.id}
-                  className="rpt-subpanel px-3 py-2 flex items-center gap-2.5 text-xs cursor-pointer hover:border-white/20"
+                  className={`px-3 py-2 rounded-lg border flex items-center gap-2.5 text-xs cursor-pointer transition-colors ${
+                    checked ? 'bg-[#FFF8F2] border-orange-200' : 'bg-slate-50 border-slate-200'
+                  }`}
                 >
                   <input
                     type="checkbox"
@@ -440,7 +440,7 @@ export default function ReportExportCenterModal({
                     onChange={() => toggleSection(sec.id)}
                     className="accent-[#FF7900]"
                   />
-                  <span className={checked ? 'text-white font-medium' : 'text-slate-400'}>{sec.label}</span>
+                  <span className={checked ? 'text-slate-900 font-semibold' : 'text-slate-500'}>{sec.label}</span>
                 </label>
               );
             })}
@@ -450,7 +450,7 @@ export default function ReportExportCenterModal({
         {/* Édition des textes stratégiques avant export */}
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
               Synthèse exécutive à imprimer en couverture / introduction
             </label>
             <textarea
@@ -461,7 +461,7 @@ export default function ReportExportCenterModal({
             />
           </div>
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
               Recommandations clés intégrées à l’export
             </label>
             <textarea
@@ -474,22 +474,22 @@ export default function ReportExportCenterModal({
         </div>
 
         {exportSuccess && (
-          <div className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
-            <CheckCircle2 size={15} />
+          <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium flex items-center gap-2">
+            <CheckCircle2 size={15} className="text-emerald-600" />
             <span>{exportSuccess}</span>
           </div>
         )}
       </div>
 
-      <div className="px-6 py-4 border-t border-white/[0.08] bg-[#10141E] flex items-center justify-between">
-        <span className="text-[11px] text-slate-400">
-          Charte graphique sombre McCann × Orange Cameroun
+      <div className="px-6 py-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+        <span className="text-[11px] text-slate-500">
+          Livrable McCann Douala × Orange Cameroun
         </span>
         <button
           type="button"
           onClick={runExport}
           disabled={isExporting || selectedSections.length === 0}
-          className="px-5 py-2.5 rounded-xl bg-[#FF7900] hover:bg-[#e56d00] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 cursor-pointer"
+          className="px-5 py-2.5 rounded-xl bg-[#FF7900] hover:bg-[#e56d00] disabled:opacity-50 text-white text-xs font-bold flex items-center gap-2 cursor-pointer shadow-xs"
         >
           <Download size={15} />
           <span>{isExporting ? 'Génération...' : `Télécharger (${format.toUpperCase()})`}</span>
@@ -504,7 +504,7 @@ export default function ReportExportCenterModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
       onClick={onClose}
     >
       <div onClick={(e) => e.stopPropagation()} className="w-full max-w-3xl">

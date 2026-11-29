@@ -28,7 +28,7 @@ export default function ReportAdminImportSection({
   importHistory = [],
   onOpenLegacyRequests,
 }) {
-  const [subTab, setSubTab] = useState('import'); // import | manual | connectors | roles
+  const [subTab, setSubTab] = useState('import');
   const [parsedHeaders, setParsedHeaders] = useState([]);
   const [parsedRows, setParsedRows] = useState([]);
   const [fileName, setFileName] = useState('');
@@ -36,7 +36,6 @@ export default function ReportAdminImportSection({
   const [validationReport, setValidationReport] = useState(null);
   const [importFeedback, setImportFeedback] = useState('');
 
-  // Formulaire saisie manuelle campagne sponsoring
   const [manualForm, setManualForm] = useState({
     day: 'Lun 23 nov.',
     title: '',
@@ -63,7 +62,11 @@ export default function ReportAdminImportSection({
       const sheet = wb.Sheets[firstSheet];
       const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
       if (!rows.length) {
-        setValidationReport({ errors: ['Le fichier importé est vide ou ne contient aucune ligne exploitable.'], warnings: [], duplicates: 0 });
+        setValidationReport({
+          errors: ['Le fichier importé est vide ou ne contient aucune ligne exploitable.'],
+          warnings: [],
+          duplicates: 0,
+        });
         return;
       }
 
@@ -71,7 +74,6 @@ export default function ReportAdminImportSection({
       setParsedHeaders(headers);
       setParsedRows(rows);
 
-      // Reconnaissance automatique des colonnes
       const autoMap = {};
       TARGET_FIELDS.forEach((tf) => {
         const match = headers.find((h) => {
@@ -189,7 +191,7 @@ export default function ReportAdminImportSection({
   const manualFin = calcSponsoringFinancials(manualForm.totalHt);
 
   return (
-    <div className="space-y-6 animate-fade">
+    <div className="space-y-5 animate-fade">
       <SectionHeader
         eyebrow="Alimentation, Connecteurs & Gouvernance · Sections 7 & 9"
         title="Administration & Importation des Données"
@@ -199,7 +201,7 @@ export default function ReportAdminImportSection({
             <button
               type="button"
               onClick={onOpenLegacyRequests}
-              className="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 cursor-pointer"
+              className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 cursor-pointer"
             >
               Ouvrir le Registre des Demandes McCann
             </button>
@@ -221,10 +223,10 @@ export default function ReportAdminImportSection({
               key={t.id}
               type="button"
               onClick={() => setSubTab(t.id)}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold border flex items-center gap-2 cursor-pointer transition-colors ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold border flex items-center gap-2 cursor-pointer transition-colors ${
                 subTab === t.id
-                  ? 'bg-[#FF7900] border-[#FF7900] text-white'
-                  : 'bg-[#131722] border-white/[0.08] text-slate-400 hover:text-white'
+                  ? 'bg-[#FF7900] border-[#FF7900] text-white shadow-xs'
+                  : 'bg-white border-slate-200 text-slate-700 hover:border-[#FF7900]'
               }`}
             >
               <Icon size={14} />
@@ -240,15 +242,15 @@ export default function ReportAdminImportSection({
           <div className="rpt-card p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="rpt-display text-xl font-bold uppercase text-white flex items-center gap-2">
+                <h3 className="rpt-display text-xl font-extrabold uppercase text-slate-900 flex items-center gap-2">
                   <FileSpreadsheet size={18} className="text-[#FF7900]" />
                   <span>Importer un fichier Excel (.xlsx / .xls) ou CSV</span>
                 </h3>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 mt-1">
                   Reconnaissance automatique des colonnes, mapping personnalisable, détection des doublons et contrôle des valeurs manquantes avant mise en production.
                 </p>
               </div>
-              <label className="px-4 py-2.5 rounded-xl bg-[#FF7900] hover:bg-[#e56d00] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-2 shrink-0">
+              <label className="px-4 py-2.5 rounded-xl bg-[#FF7900] hover:bg-[#e56d00] text-white text-xs font-bold cursor-pointer inline-flex items-center gap-2 shrink-0 shadow-xs">
                 <Upload size={14} />
                 <span>Choisir un fichier (.xlsx / .csv)</span>
                 <input type="file" accept=".xlsx,.xls,.csv" onChange={handleFileUpload} className="hidden" />
@@ -256,23 +258,22 @@ export default function ReportAdminImportSection({
             </div>
 
             {importFeedback && (
-              <div className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300 flex items-center gap-2">
-                <CheckCircle2 size={15} />
+              <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium flex items-center gap-2">
+                <CheckCircle2 size={15} className="text-emerald-600" />
                 <span>{importFeedback}</span>
               </div>
             )}
 
             {parsedHeaders.length > 0 && (
-              <div className="space-y-4 pt-3 border-t border-white/10">
-                <div className="text-xs font-bold text-white">
+              <div className="space-y-4 pt-3 border-t border-slate-200">
+                <div className="text-xs font-bold text-slate-900">
                   Fichier chargé : <span className="text-[#FF7900]">{fileName}</span> ({parsedRows.length} lignes)
                 </div>
 
-                {/* Mapping interactif */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {TARGET_FIELDS.map((tf) => (
                     <div key={tf.key} className="rpt-subpanel p-3 space-y-1">
-                      <label className="block text-[11px] font-bold text-slate-300">{tf.label}</label>
+                      <label className="block text-[11px] font-bold text-slate-700">{tf.label}</label>
                       <select
                         value={mapping[tf.key] || ''}
                         onChange={(e) => {
@@ -291,22 +292,21 @@ export default function ReportAdminImportSection({
                   ))}
                 </div>
 
-                {/* Contrôles de validation */}
                 {validationReport && (
                   <div className="rpt-subpanel p-4 space-y-2 text-xs">
-                    <div className="font-bold text-white">Contrôle qualité pré-import</div>
+                    <div className="font-bold text-slate-900">Contrôle qualité pré-import</div>
                     {validationReport.errors.map((err, i) => (
-                      <div key={i} className="text-rose-400 flex items-center gap-1.5">
+                      <div key={i} className="text-rose-600 flex items-center gap-1.5">
                         <AlertTriangle size={13} /> {err}
                       </div>
                     ))}
                     {validationReport.warnings.map((w, i) => (
-                      <div key={i} className="text-amber-300 flex items-center gap-1.5">
+                      <div key={i} className="text-amber-700 flex items-center gap-1.5">
                         <AlertTriangle size={13} /> {w}
                       </div>
                     ))}
                     {validationReport.errors.length === 0 && (
-                      <div className="text-emerald-400">
+                      <div className="text-emerald-700 font-semibold">
                         ✓ Format validé ({validationReport.totalRows} lignes prêtes · {validationReport.duplicates} doublon(s) détecté(s)).
                       </div>
                     )}
@@ -320,7 +320,7 @@ export default function ReportAdminImportSection({
                       setParsedHeaders([]);
                       setParsedRows([]);
                     }}
-                    className="px-4 py-2 rounded-lg bg-white/5 text-xs text-slate-300 cursor-pointer"
+                    className="px-4 py-2 rounded-lg bg-slate-100 text-xs font-semibold text-slate-700 cursor-pointer"
                   >
                     Annuler
                   </button>
@@ -337,20 +337,19 @@ export default function ReportAdminImportSection({
             )}
           </div>
 
-          {/* Historique des imports */}
           <div className="rpt-card p-5 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-2">
               <Database size={14} className="text-[#FF7900]" />
-              <span>Traçabilité & Historique des Jeux de Données</span>
+              <span>Traçabilité &amp; Historique des Jeux de Données</span>
             </div>
             <div className="space-y-2">
               {importHistory.map((item) => (
                 <div key={item.id} className="rpt-subpanel px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div>
-                    <span className="font-bold text-white">{item.label}</span>
-                    <span className="text-slate-400 ml-2">· {item.rowsCount} enregistrement(s)</span>
+                    <span className="font-bold text-slate-900">{item.label}</span>
+                    <span className="text-slate-500 ml-2">· {item.rowsCount} enregistrement(s)</span>
                   </div>
-                  <div className="text-[11px] text-slate-400 rpt-mono">
+                  <div className="text-[11px] text-slate-500 rpt-mono">
                     {item.date} · {item.source}
                   </div>
                 </div>
@@ -363,13 +362,13 @@ export default function ReportAdminImportSection({
       {/* MODE 2 : SAISIE MANUELLE */}
       {subTab === 'manual' && (
         <form onSubmit={handleManualSubmit} className="rpt-card p-6 space-y-4">
-          <h3 className="rpt-display text-xl font-bold uppercase text-white">
+          <h3 className="rpt-display text-xl font-extrabold uppercase text-slate-900">
             Ajouter une campagne sponsoring ou entrée manuelle
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Jour / Date</label>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Jour / Date</label>
               <input
                 type="text"
                 value={manualForm.day}
@@ -378,7 +377,7 @@ export default function ReportAdminImportSection({
               />
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Prise de parole / Titre *</label>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Prise de parole / Titre *</label>
               <input
                 type="text"
                 required
@@ -389,7 +388,7 @@ export default function ReportAdminImportSection({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Thème</label>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Thème</label>
               <select
                 value={manualForm.theme}
                 onChange={(e) => setManualForm({ ...manualForm, theme: e.target.value })}
@@ -404,7 +403,7 @@ export default function ReportAdminImportSection({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Objectif</label>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Objectif</label>
               <select
                 value={manualForm.objective}
                 onChange={(e) => setManualForm({ ...manualForm, objective: e.target.value })}
@@ -415,7 +414,7 @@ export default function ReportAdminImportSection({
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Total HT (€)</label>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Total HT (€)</label>
               <input
                 type="number"
                 step="0.01"
@@ -425,7 +424,7 @@ export default function ReportAdminImportSection({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Impressions (optionnel)</label>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Impressions (optionnel)</label>
               <input
                 type="number"
                 value={manualForm.impressions}
@@ -434,7 +433,7 @@ export default function ReportAdminImportSection({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Vues vidéo (optionnel)</label>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Vues vidéo (optionnel)</label>
               <input
                 type="number"
                 value={manualForm.views}
@@ -443,7 +442,7 @@ export default function ReportAdminImportSection({
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-300 mb-1">Engagements (optionnel)</label>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Engagements (optionnel)</label>
               <input
                 type="number"
                 value={manualForm.engagements}
@@ -453,14 +452,14 @@ export default function ReportAdminImportSection({
             </div>
           </div>
 
-          <div className="rpt-subpanel p-3 text-xs text-slate-300 rpt-num flex flex-wrap gap-4">
-            <span>Aperçu calculé → TVA 19,25 % : <strong className="text-white">{manualFin.tax?.toFixed(2)} €</strong></span>
+          <div className="rpt-subpanel p-3 text-xs text-slate-700 rpt-num flex flex-wrap gap-4">
+            <span>Aperçu calculé → TVA 19,25 % : <strong className="text-slate-900">{manualFin.tax?.toFixed(2)} €</strong></span>
             <span>Total TTC : <strong className="text-[#FF7900]">{manualFin.ttc?.toFixed(2)} €</strong></span>
-            <span>Équivalent FCFA TTC : <strong className="text-emerald-400">{manualFin.fcfaTtc?.toLocaleString('fr-FR')} FCFA</strong></span>
+            <span>Équivalent FCFA TTC : <strong className="text-emerald-700">{manualFin.fcfaTtc?.toLocaleString('fr-FR')} FCFA</strong></span>
           </div>
 
           {manualSaved && (
-            <div className="p-3 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-300">
+            <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
               {manualSaved}
             </div>
           )}
@@ -480,29 +479,31 @@ export default function ReportAdminImportSection({
       {/* MODE 3 : CONNECTEURS API */}
       {subTab === 'connectors' && (
         <div className="rpt-card overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#10141E]">
-            <h3 className="rpt-display text-lg font-bold uppercase text-white">
-              État Réel des Connecteurs & Sources de Données
+          <div className="px-5 py-3.5 border-b border-slate-200 bg-slate-50">
+            <h3 className="rpt-display text-lg font-extrabold uppercase text-slate-900">
+              État Réel des Connecteurs &amp; Sources de Données
             </h3>
           </div>
-          <div className="divide-y divide-white/[0.06]">
+          <div className="divide-y divide-slate-100">
             {API_CONNECTORS_STATUS.map((conn) => {
               const statusColor =
                 conn.status === 'operational'
-                  ? 'text-emerald-400'
+                  ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
                   : conn.status === 'partial'
-                  ? 'text-amber-300'
+                  ? 'text-amber-800 bg-amber-50 border-amber-200'
                   : conn.status === 'to_configure'
-                  ? 'text-blue-400'
-                  : 'text-rose-400';
+                  ? 'text-blue-700 bg-blue-50 border-blue-200'
+                  : 'text-rose-700 bg-rose-50 border-rose-200';
               return (
                 <div key={conn.id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <div className="text-sm font-bold text-white">{conn.name}</div>
-                    <div className="text-xs text-slate-400">{conn.scope}</div>
+                    <div className="text-sm font-bold text-slate-900">{conn.name}</div>
+                    <div className="text-xs text-slate-600">{conn.scope}</div>
                     <div className="text-[11px] text-slate-500 mt-0.5">{conn.note}</div>
                   </div>
-                  <div className={`text-xs font-bold shrink-0 ${statusColor}`}>{conn.mode}</div>
+                  <div className={`text-xs font-bold px-2.5 py-1 rounded-full border shrink-0 ${statusColor}`}>
+                    {conn.mode}
+                  </div>
                 </div>
               );
             })}
@@ -513,16 +514,14 @@ export default function ReportAdminImportSection({
       {/* RÔLES & HABILITATIONS */}
       {subTab === 'roles' && (
         <div className="rpt-card p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 className="rpt-display text-xl font-bold uppercase text-white flex items-center gap-2">
-                <Shield size={17} className="text-[#FF7900]" />
-                <span>Matrice des Rôles & Aperçu des Permissions</span>
-              </h3>
-              <p className="text-xs text-slate-400">
-                Changez de profil actif pour prévisualiser les droits d’édition, validation et export.
-              </p>
-            </div>
+          <div>
+            <h3 className="rpt-display text-xl font-extrabold uppercase text-slate-900 flex items-center gap-2">
+              <Shield size={17} className="text-[#FF7900]" />
+              <span>Matrice des Rôles &amp; Aperçu des Permissions</span>
+            </h3>
+            <p className="text-xs text-slate-500">
+              Changez de profil actif pour prévisualiser les droits d’édition, validation et export.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
@@ -535,16 +534,16 @@ export default function ReportAdminImportSection({
                   onClick={() => onChangeRole(r.id)}
                   className={`p-4 rounded-xl border text-left transition-all cursor-pointer space-y-2 ${
                     isSel
-                      ? 'bg-[#FF7900]/12 border-[#FF7900]'
-                      : 'bg-[#191E2B] border-white/[0.08] hover:border-white/25'
+                      ? 'bg-[#FFF8F2] border-[#FF7900] ring-1 ring-[#FF7900]'
+                      : 'bg-slate-50 border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-bold text-white">{r.label}</span>
+                    <span className="text-sm font-bold text-slate-900">{r.label}</span>
                     {isSel && <span className="text-[11px] font-bold text-[#FF7900]">Profil actif</span>}
                   </div>
-                  <p className="text-xs text-slate-400 leading-relaxed">{r.permissions}</p>
-                  <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-slate-300">
+                  <p className="text-xs text-slate-600 leading-relaxed">{r.permissions}</p>
+                  <div className="flex flex-wrap gap-3 pt-1 text-[11px] text-slate-700">
                     <span>Données : <strong>{r.canEditData ? 'Édition' : 'Lecture'}</strong></span>
                     <span>Insights : <strong>{r.canValidateInsights ? 'Validation' : 'Consultation'}</strong></span>
                     <span>Exports : <strong>{r.canExport ? 'Autorisés' : 'Restreints'}</strong></span>

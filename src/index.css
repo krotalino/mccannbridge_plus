@@ -5576,38 +5576,38 @@ a { text-decoration: none; color: inherit; }
 }
 
 /* ==========================================================================
-   REPORTING & INSIGHTS STUDIO — TEMPLATE DYNAMIQUE V1 (DARK MODE)
+   REPORTING & INSIGHTS STUDIO — DESIGN INSPIRÉ DASHBOARD ANALYTICS
    Scoped exclusively to .rpt-studio-root
    ========================================================================== */
 .rpt-studio-root {
-  --rpt-bg: #0B0D12;
-  --rpt-surface: #131722;
-  --rpt-surface-2: #191E2B;
-  --rpt-surface-hover: #1E2434;
-  --rpt-border: rgba(255, 255, 255, 0.08);
-  --rpt-border-strong: rgba(255, 255, 255, 0.14);
-  --rpt-text: #F8FAFC;
-  --rpt-text-muted: #94A3B8;
-  --rpt-text-dim: #64748B;
+  --rpt-bg: #F6F7FB;
+  --rpt-surface: #FFFFFF;
+  --rpt-surface-2: #F8FAFC;
+  --rpt-surface-hover: #FFF8F2;
+  --rpt-border: #E5E7EB;
+  --rpt-border-strong: #CBD5E1;
+  --rpt-text: #111827;
+  --rpt-text-body: #334155;
+  --rpt-text-muted: #64748B;
+  --rpt-text-dim: #94A3B8;
   --rpt-orange: #FF7900;
-  --rpt-mtn: #FFCC00;
-  --rpt-camtel: #0084FF;
-  --rpt-green: #22C55E;
-  --rpt-red: #EF4444;
-  --rpt-blue: #3B82F6;
+  --rpt-mtn: #B45309;
+  --rpt-mtn-fill: #FFCC00;
+  --rpt-camtel: #0066CC;
+  --rpt-green: #16A34A;
+  --rpt-red: #DC2626;
+  --rpt-blue: #2563EB;
 
-  background: var(--rpt-bg);
   color: var(--rpt-text);
   font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-  min-height: calc(100vh - 48px);
-  margin: -24px -32px;
+  padding-bottom: 60px;
   display: flex;
   flex-direction: column;
 }
 
 .rpt-display {
   font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.01em;
 }
 
 .rpt-mono,
@@ -5624,12 +5624,14 @@ a { text-decoration: none; color: inherit; }
   background: var(--rpt-surface);
   border: 1px solid var(--rpt-border);
   border-radius: 14px;
-  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
 }
 
 .rpt-card-interactive:hover {
-  border-color: rgba(255, 121, 0, 0.45);
-  background: var(--rpt-surface-2);
+  border-color: rgba(255, 121, 0, 0.55);
+  box-shadow: 0 4px 14px rgba(255, 121, 0, 0.08);
+  background: #FFFDF9;
 }
 
 .rpt-subpanel {
@@ -5639,18 +5641,19 @@ a { text-decoration: none; color: inherit; }
 }
 
 .rpt-input {
-  background: #0F131D;
-  border: 1px solid var(--rpt-border-strong);
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
   color: var(--rpt-text);
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   padding: 7px 11px;
   outline: none;
-  transition: border-color 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .rpt-input:focus {
   border-color: var(--rpt-orange);
+  box-shadow: 0 0 0 3px rgba(255, 121, 0, 0.12);
 }
 
 .rpt-table {
@@ -5665,22 +5668,22 @@ a { text-decoration: none; color: inherit; }
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--rpt-text-muted);
-  border-bottom: 1px solid var(--rpt-border-strong);
-  background: #10141E;
+  border-bottom: 1px solid var(--rpt-border);
+  background: #F8FAFC;
   white-space: nowrap;
 }
 
 .rpt-table tbody td {
   padding: 10px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-  color: var(--rpt-text);
+  border-bottom: 1px solid #F1F5F9;
+  color: var(--rpt-text-body);
   vertical-align: middle;
 }
 
 .rpt-table tbody tr:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: #FFF8F2;
 }
 
 .rpt-studio-root ::-webkit-scrollbar {
@@ -5688,20 +5691,14 @@ a { text-decoration: none; color: inherit; }
   height: 6px;
 }
 .rpt-studio-root ::-webkit-scrollbar-track {
-  background: #0B0D12;
+  background: #F1F5F9;
 }
 .rpt-studio-root ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: #CBD5E1;
   border-radius: 999px;
 }
 .rpt-studio-root ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 121, 0, 0.5);
-}
-
-@media (max-width: 768px) {
-  .rpt-studio-root {
-    margin: -16px -12px;
-  }
+  background: rgba(255, 121, 0, 0.6);
 }
 
 

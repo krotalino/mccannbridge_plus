@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   LayoutDashboard, Users, ThumbsUp, Trophy, Share2, Wallet, Briefcase,
-  Megaphone, Brain, Download, Settings, PanelLeftClose, PanelLeftOpen,
-  Search, RotateCcw, ChevronRight, ArrowLeft, Calendar, SlidersHorizontal,
+  Megaphone, Brain, Download, Settings, Search, RotateCcw, ArrowLeft,
+  Calendar, SlidersHorizontal, RefreshCw, Scale, Zap,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
@@ -21,6 +21,10 @@ import {
 } from '../../data/reportingTemplateNov2026';
 import { calcSponsoringFinancials } from '../../utils/reportingCalculations';
 
+import {
+  ReportingSwitchboardHero,
+  ReportingPerspectiveBanner,
+} from './components/studio/ReportingSwitchboardHero';
 import ReportOverviewSection from './components/studio/ReportOverviewSection';
 import ReportFollowersSection from './components/studio/ReportFollowersSection';
 import ReportOrangeFbSection from './components/studio/ReportOrangeFbSection';
@@ -41,17 +45,17 @@ import NewReportRequestModal from './components/NewReportRequestModal';
 const STORAGE_KEY = 'bridge_reporting_studio_v1';
 
 const MENU_SECTIONS = [
-  { id: 'overview', num: '01', label: 'Vue d’ensemble', icon: LayoutDashboard },
-  { id: 'followers', num: '02', label: 'Évolution des followers', icon: Users },
-  { id: 'orange_fb', num: '03', label: 'Orange Cameroun · Facebook', icon: ThumbsUp },
-  { id: 'benchmark', num: '04', label: 'Benchmark Orange / MTN / CAMTEL', icon: Trophy },
-  { id: 'other_platforms', num: '05', label: 'Autres plateformes', icon: Share2 },
-  { id: 'orange_money', num: '06', label: 'Orange Money', icon: Wallet },
-  { id: 'orange_business', num: '07', label: 'Orange Business', icon: Briefcase },
-  { id: 'sponsoring', num: '08', label: 'Sponsoring & Média', icon: Megaphone },
-  { id: 'insights', num: '09', label: 'Analyses & Insights IA', icon: Brain },
-  { id: 'exports', num: '10', label: 'Rapports & Exports', icon: Download },
-  { id: 'admin', num: '11', label: 'Administration & Import', icon: Settings, agencyOnly: true },
+  { id: 'overview', label: 'Vue d’ensemble', badge: null, icon: LayoutDashboard },
+  { id: 'followers', label: 'Followers', badge: '6', icon: Users },
+  { id: 'orange_fb', label: 'Orange Cameroun FB', badge: '68', icon: ThumbsUp },
+  { id: 'benchmark', label: 'Benchmark FB', badge: '81,5%', icon: Trophy },
+  { id: 'other_platforms', label: 'Autres plateformes', badge: '4', icon: Share2 },
+  { id: 'orange_money', label: 'Orange Money', badge: '97,6%', icon: Wallet },
+  { id: 'orange_business', label: 'Orange Business', badge: 'B2B', icon: Briefcase },
+  { id: 'sponsoring', label: 'Sponsoring', badge: '35', icon: Megaphone },
+  { id: 'insights', label: 'Insights IA', badge: 'IA', icon: Brain },
+  { id: 'exports', label: 'Exports', badge: null, icon: Download },
+  { id: 'admin', label: 'Administration', badge: 'IAM', icon: Settings, agencyOnly: true },
 ];
 
 export default function ReportsPage() {
@@ -66,11 +70,19 @@ export default function ReportsPage() {
   } = useApp();
   const { user, isClient: authIsClient } = useAuth();
 
-  const isClientAccount = Boolean(authIsClient || user?.role === 'client' || state?.viewMode === 'client');
+  const isClientAccount = Boolean(
+    authIsClient || user?.role === 'client' || state?.viewMode === 'client'
+  );
   const [activeRole, setActiveRole] = useState(isClientAccount ? 'client' : 'admin');
+  const [currentPerspectiveId, setCurrentPerspectiveId] = useState(
+    isClientAccount ? 'marque_orange' : 'admin_direction'
+  );
 
   useEffect(() => {
-    if (isClientAccount) setActiveRole('client');
+    if (isClientAccount) {
+      setActiveRole('client');
+      setCurrentPerspectiveId('marque_orange');
+    }
   }, [isClientAccount]);
 
   // Persisted dynamic state (custom sponsoring rows + edited insights + import history)
@@ -86,7 +98,9 @@ export default function ReportsPage() {
   const [insightsMap, setInsightsMap] = useState(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw).insightsMap || INITIAL_STRATEGIC_INSIGHTS : INITIAL_STRATEGIC_INSIGHTS;
+      return raw
+        ? JSON.parse(raw).insightsMap || INITIAL_STRATEGIC_INSIGHTS
+        : INITIAL_STRATEGIC_INSIGHTS;
     } catch {
       return INITIAL_STRATEGIC_INSIGHTS;
     }
@@ -95,7 +109,9 @@ export default function ReportsPage() {
   const [importHistory, setImportHistory] = useState(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw && JSON.parse(raw).importHistory?.length) return JSON.parse(raw).importHistory;
+      if (raw && JSON.parse(raw).importHistory?.length) {
+        return JSON.parse(raw).importHistory;
+      }
     } catch {}
     return [
       {
@@ -119,17 +135,19 @@ export default function ReportsPage() {
     }
   }, [customCampaigns, insightsMap, importHistory]);
 
-  // Navigation & UI state
+  // Navigation & Dashboard-style Header state
   const [activeSection, setActiveSection] = useState('overview');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [showFiltersBar, setShowFiltersBar] = useState(true);
+  const [compareMode, setCompareMode] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [lastSyncTime, setLastSyncTime] = useState('S47 · 12:00');
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
-  // Global Interactive Filters (Section 4 du cahier des charges)
-  const [periodMode, setPeriodMode] = useState('semaine_w47'); // semaine_w47 | semaine_w46 | mois_nov | trimestre_q4 | custom
+  // Global Interactive Filters
+  const [periodMode, setPeriodMode] = useState('semaine_w47');
   const [customDateStart, setCustomDateStart] = useState('2026-11-16');
   const [customDateEnd, setCustomDateEnd] = useState('2026-11-22');
-  const [brandFilter, setBrandFilter] = useState('all'); // all | orange_telco | orange_money | orange_business
+  const [brandFilter, setBrandFilter] = useState('all');
   const [platformFilter, setPlatformFilter] = useState('all');
   const [competitorFilter, setCompetitorFilter] = useState('all');
   const [contentTypeFilter, setContentTypeFilter] = useState('all');
@@ -143,7 +161,6 @@ export default function ReportsPage() {
 
   const captureRef = useRef(null);
 
-  // Consolidated sponsoring data combining initial 35 campaigns + imported/manual rows
   const liveSponsoringData = useMemo(() => {
     const allCampaigns = [...SPONSORING_DATA.campaigns, ...customCampaigns];
     const sumHt = allCampaigns.reduce((acc, c) => acc + (Number(c.totalHt) || 0), 0);
@@ -160,7 +177,9 @@ export default function ReportsPage() {
         budgetTtc: fin.ttc,
         budgetFcfaTtc: isInitialExact ? 501409 : fin.fcfaTtc,
         campaignsCount: allCampaigns.length,
-        avgBudgetHtPerCampaign: allCampaigns.length ? Math.round(sumHt / allCampaigns.length) : 0,
+        avgBudgetHtPerCampaign: allCampaigns.length
+          ? Math.round(sumHt / allCampaigns.length)
+          : 0,
       },
     };
   }, [customCampaigns]);
@@ -214,13 +233,42 @@ export default function ReportsPage() {
   );
 
   // Handlers
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    setTimeout(() => {
+      setIsRefreshing(false);
+      const now = new Date();
+      setLastSyncTime(
+        `S47 · ${now.getHours().toString().padStart(2, '0')}:${now
+          .getMinutes()
+          .toString()
+          .padStart(2, '0')}`
+      );
+    }, 450);
+  };
+
+  const handleSelectPerspective = (perspective) => {
+    setCurrentPerspectiveId(perspective.id);
+    if (!isClientAccount) {
+      setActiveRole(perspective.role);
+    }
+    if (perspective.suggestedSection) {
+      if (perspective.suggestedSection === 'admin' && activeRole === 'client') return;
+      setActiveSection(perspective.suggestedSection);
+      setShowLegacyRequests(false);
+    }
+  };
+
   const handleBrandFilterChange = (val) => {
     setBrandFilter(val);
     if (val === 'orange_money' && activeSection === 'orange_fb') {
       setActiveSection('orange_money');
     } else if (val === 'orange_business' && activeSection === 'orange_fb') {
       setActiveSection('orange_business');
-    } else if (val === 'orange_telco' && (activeSection === 'orange_money' || activeSection === 'orange_business')) {
+    } else if (
+      val === 'orange_telco' &&
+      (activeSection === 'orange_money' || activeSection === 'orange_business')
+    ) {
       setActiveSection('orange_fb');
     }
   };
@@ -243,6 +291,15 @@ export default function ReportsPage() {
     setDiffusionFilter('all');
     setSearchQuery('');
   };
+
+  const activeFiltersCount =
+    (periodMode !== 'semaine_w47' ? 1 : 0) +
+    (brandFilter !== 'all' ? 1 : 0) +
+    (platformFilter !== 'all' ? 1 : 0) +
+    (competitorFilter !== 'all' ? 1 : 0) +
+    (contentTypeFilter !== 'all' ? 1 : 0) +
+    (diffusionFilter !== 'all' ? 1 : 0) +
+    (searchQuery.trim() ? 1 : 0);
 
   const handleUpdateInsight = (key, updatedObj) => {
     setInsightsMap((prev) => ({
@@ -293,43 +350,111 @@ export default function ReportsPage() {
     ]);
   };
 
-  const visibleMenu = MENU_SECTIONS.filter((item) => !(item.agencyOnly && activeRole === 'client'));
-  const currentMenuMeta = visibleMenu.find((m) => m.id === activeSection) || visibleMenu[0];
+  const visibleMenu = MENU_SECTIONS.filter(
+    (item) => !(item.agencyOnly && activeRole === 'client')
+  );
+  const orangeFbEng = ORANGE_FB_WEEKLY.metrics.find((m) => m.id === 'engagements')?.current || 81407;
 
   const legacyReports = state?.reports || [];
   const selectedLegacyReport = legacyReports.find((r) => r.id === selectedLegacyReportId);
 
   return (
-    <div className="rpt-studio-root">
-      <div className="flex flex-1 min-h-0 flex-col lg:flex-row">
-        {/* Sidebar rétractable des 11 rubriques */}
-        <aside
-          className={`bg-[#0E1119] border-b lg:border-b-0 lg:border-r border-white/[0.08] shrink-0 flex flex-col transition-all duration-200 ${
-            sidebarCollapsed ? 'lg:w-16' : 'lg:w-64'
-          }`}
-        >
-          <div className="px-4 py-3.5 border-b border-white/[0.08] flex items-center justify-between">
-            {!sidebarCollapsed && (
-              <div className="min-w-0">
-                <div className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#FF7900]">
-                  Reporting &amp; Insights
-                </div>
-                <div className="rpt-display text-lg font-extrabold text-white truncate">
-                  ORANGE CAMEROUN
-                </div>
+    <div className="rpt-studio-root space-y-5 animate-fade">
+      {/* ─── 1. TOP HEADER (Identique à Dashboard Analytics) ─── */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl font-black tracking-tight text-slate-900 uppercase m-0">
+              REPORTING &amp; INSIGHTS
+            </h1>
+            <span className="tag tag-orange text-[11px] font-extrabold">
+              MCCANN × ORANGE CAMEROUN
+            </span>
+          </div>
+          <p className="text-[13px] text-slate-500 mt-1 m-0">
+            Consolidation hebdomadaire des performances sociales, veille concurrentielle et investissements sponsoring.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="px-3.5 py-1.5 rounded-lg bg-[#FFF8F2] border border-[#FFE0B2] flex items-center gap-2">
+            <Zap size={15} className="text-[#FF7900] shrink-0" />
+            <div>
+              <div className="text-[10px] font-bold text-[#E65100] uppercase leading-tight">
+                DONNÉES CERTIFIÉES
               </div>
-            )}
-            <button
-              type="button"
-              onClick={() => setSidebarCollapsed((v) => !v)}
-              className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-slate-400 hover:text-white cursor-pointer"
-              title={sidebarCollapsed ? 'Déplier le menu' : 'Réduire le menu'}
-            >
-              {sidebarCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
-            </button>
+              <div className="text-xs font-extrabold text-slate-900 leading-tight rpt-num">
+                Flux Connecté · {lastSyncTime}
+              </div>
+            </div>
           </div>
 
-          <nav className="p-2 flex lg:flex-col gap-1 overflow-x-auto lg:overflow-y-auto flex-1">
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={isRefreshing}
+            className="px-3 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+          >
+            <RefreshCw size={13} className={isRefreshing ? 'animate-spin text-[#FF7900]' : 'text-slate-500'} />
+            <span>{isRefreshing ? 'Actualisation...' : 'Actualiser'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setCompareMode((v) => !v)}
+            className="px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            style={{
+              border: compareMode ? '1px solid #FF7900' : '1px solid #CBD5E1',
+              background: compareMode ? '#FFF8F2' : '#FFFFFF',
+              color: compareMode ? '#FF7900' : '#111827',
+            }}
+          >
+            <Scale size={13} />
+            <span>{compareMode ? 'Comparatif S-1 Actif' : 'Période Fixe'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsExportModalOpen(true)}
+            className="px-3.5 py-2 rounded-lg bg-[#FF7900] hover:bg-[#e56d00] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+          >
+            <Download size={13} />
+            <span>Exporter Fiche Orange</span>
+          </button>
+        </div>
+      </div>
+
+      {/* ─── 2. DARK NAVY SWITCHBOARD HERO RIBBON ─── */}
+      <ReportingSwitchboardHero
+        activeSection={activeSection}
+        onSelectSection={(secId) => {
+          setActiveSection(secId);
+          setShowLegacyRequests(false);
+        }}
+        orangeFbEngagements={orangeFbEng}
+        sponsoringFcfaTtc={liveSponsoringData.telcoSummary.budgetFcfaTtc}
+        sponsoringCampaignsCount={liveSponsoringData.telcoSummary.campaignsCount}
+        periodLabel={activeMeta.periodLabel}
+      />
+
+      {/* ─── 3. ROLE & PERSPECTIVES BANNER ─── */}
+      <ReportingPerspectiveBanner
+        currentPerspectiveId={currentPerspectiveId}
+        onSelectPerspective={handleSelectPerspective}
+        onRefresh={handleRefresh}
+        onOpenExport={() => setIsExportModalOpen(true)}
+        isClientLocked={isClientAccount}
+      />
+
+      {/* ─── 4. MAIN TABS & RESPONSIVE FILTER SWITCHBOARD (Style Dashboard Analytics) ─── */}
+      <div className="rpt-card p-3.5 space-y-3">
+        <div className="flex items-center justify-between flex-wrap gap-2.5">
+          {/* Navigation Tabs (11 chapitres) */}
+          <div
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 flex-1"
+            role="tablist"
+            aria-label="Rubriques Reporting et Insights"
+          >
             {visibleMenu.map((item) => {
               const Icon = item.icon;
               const isActive = activeSection === item.id;
@@ -337,353 +462,326 @@ export default function ReportsPage() {
                 <button
                   key={item.id}
                   type="button"
+                  role="tab"
+                  aria-selected={isActive}
                   onClick={() => {
                     setActiveSection(item.id);
                     setShowLegacyRequests(false);
                   }}
-                  title={item.label}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left text-xs font-semibold transition-all cursor-pointer shrink-0 ${
-                    isActive
-                      ? 'bg-[#FF7900]/15 text-white border border-[#FF7900]/45'
-                      : 'text-slate-400 hover:text-white hover:bg-white/[0.04] border border-transparent'
-                  }`}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer transition-all"
+                  style={{
+                    background: isActive ? '#FF7900' : '#FFFFFF',
+                    color: isActive ? '#FFFFFF' : '#111827',
+                    border: isActive ? '1px solid #FF7900' : '1px solid #E5E7EB',
+                  }}
                 >
-                  <Icon size={15} className={isActive ? 'text-[#FF7900] shrink-0' : 'text-slate-400 shrink-0'} />
-                  {!sidebarCollapsed && (
-                    <span className="truncate flex-1">{item.label}</span>
-                  )}
-                  {!sidebarCollapsed && (
-                    <span className="rpt-mono text-[10px] text-slate-500">{item.num}</span>
+                  <Icon
+                    size={14}
+                    className={isActive ? 'text-white shrink-0' : 'text-slate-500 shrink-0'}
+                  />
+                  <span>{item.label}</span>
+                  {item.badge && (
+                    <span
+                      className="text-[10px] font-extrabold px-1.5 py-0.2 rounded-full rpt-num"
+                      style={{
+                        background: isActive
+                          ? 'rgba(255,255,255,0.25)'
+                          : 'rgba(15,23,42,0.06)',
+                        color: isActive ? '#FFFFFF' : '#334155',
+                      }}
+                    >
+                      {item.badge}
+                    </span>
                   )}
                 </button>
               );
             })}
-          </nav>
+          </div>
 
-          {!sidebarCollapsed && (
-            <div className="hidden lg:block p-3.5 border-t border-white/[0.08] text-[11px] text-slate-400 space-y-1">
-              <div className="flex items-center justify-between">
-                <span>Profil actif</span>
-                <span className="font-bold text-[#FF7900] uppercase">{activeRole}</span>
-              </div>
-              <div className="text-[10px] text-slate-500">
-                Données : {activeMeta.periodLabel}
-              </div>
-            </div>
-          )}
-        </aside>
-
-        {/* Zone principale */}
-        <div className="flex-1 flex flex-col min-w-0">
-          {/* Top Bar : Fil d'Ariane + Filtres globaux dynamiques */}
-          <header className="bg-[#0F131D] border-b border-white/[0.08] px-4 sm:px-6 py-3 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {/* Fil d'Ariane */}
-              <div className="flex items-center gap-1.5 text-xs text-slate-400">
-                <button
-                  type="button"
-                  onClick={() => setActiveSection('overview')}
-                  className="hover:text-white cursor-pointer"
-                >
-                  Reporting &amp; Insights
-                </button>
-                <ChevronRight size={13} className="text-slate-600" />
-                <span className="text-white font-semibold">{currentMenuMeta?.label}</span>
-                <span className="text-slate-600 hidden sm:inline">·</span>
-                <span className="hidden sm:inline text-[#FF7900] font-semibold">{activeMeta.periodLabel}</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowFiltersBar((v) => !v)}
-                  className="px-3 py-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-slate-300 flex items-center gap-1.5 cursor-pointer"
-                >
-                  <SlidersHorizontal size={13} className="text-[#FF7900]" />
-                  <span>{showFiltersBar ? 'Masquer filtres' : 'Filtres globaux'}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsExportModalOpen(true)}
-                  className="px-3 py-1.5 rounded-lg bg-[#FF7900] hover:bg-[#e56d00] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                >
-                  <Download size={13} />
-                  <span>Exporter</span>
-                </button>
-              </div>
-            </div>
-
-            {showFiltersBar && (
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                {/* Période */}
-                <div className="flex items-center gap-1.5 bg-[#0B0D12] border border-white/10 rounded-lg px-2.5 py-1">
-                  <Calendar size={13} className="text-[#FF7900]" />
-                  <select
-                    value={periodMode}
-                    onChange={(e) => setPeriodMode(e.target.value)}
-                    className="bg-transparent text-xs text-white outline-none cursor-pointer"
-                  >
-                    <option value="semaine_w47" className="bg-[#0F131D]">Semaine 16–22 nov. 2026 (S47)</option>
-                    <option value="semaine_w46" className="bg-[#0F131D]">Semaine 9–15 nov. 2026 (S46)</option>
-                    <option value="mois_nov" className="bg-[#0F131D]">Mois — Novembre 2026</option>
-                    <option value="trimestre_q4" className="bg-[#0F131D]">Trimestre — Q4 2026</option>
-                    <option value="custom" className="bg-[#0F131D]">Plage personnalisée</option>
-                  </select>
-                </div>
-
-                {periodMode === 'custom' && (
-                  <div className="flex items-center gap-1.5 text-xs">
-                    <input
-                      type="date"
-                      value={customDateStart}
-                      onChange={(e) => setCustomDateStart(e.target.value)}
-                      className="rpt-input py-1"
-                    />
-                    <span className="text-slate-500">→</span>
-                    <input
-                      type="date"
-                      value={customDateEnd}
-                      onChange={(e) => setCustomDateEnd(e.target.value)}
-                      className="rpt-input py-1"
-                    />
-                  </div>
-                )}
-
-                {/* Marque */}
-                <select
-                  value={brandFilter}
-                  onChange={(e) => handleBrandFilterChange(e.target.value)}
-                  className="rpt-input py-1.5"
-                >
-                  <option value="all">Toutes les entités (Orange)</option>
-                  <option value="orange_telco">Orange Cameroun (TELCO)</option>
-                  <option value="orange_money">Orange Money</option>
-                  <option value="orange_business">Orange Business</option>
-                </select>
-
-                {/* Réseau social */}
-                <select
-                  value={platformFilter}
-                  onChange={(e) => handlePlatformFilterChange(e.target.value)}
-                  className="rpt-input py-1.5"
-                >
-                  <option value="all">Tous réseaux sociaux</option>
-                  <option value="facebook">Facebook</option>
-                  <option value="instagram">Instagram</option>
-                  <option value="tiktok">TikTok</option>
-                  <option value="linkedin">LinkedIn</option>
-                  <option value="youtube">YouTube</option>
-                  <option value="x">X (Twitter)</option>
-                </select>
-
-                {/* Concurrent */}
-                <select
-                  value={competitorFilter}
-                  onChange={(e) => setCompetitorFilter(e.target.value)}
-                  className="rpt-input py-1.5"
-                >
-                  <option value="all">Tous concurrents</option>
-                  <option value="mtn">MTN / MoMo / MTN Business</option>
-                  <option value="camtel">CAMTEL / Blue</option>
-                </select>
-
-                {/* Format / Diffusion */}
-                <select
-                  value={contentTypeFilter}
-                  onChange={(e) => setContentTypeFilter(e.target.value)}
-                  className="rpt-input py-1.5"
-                >
-                  <option value="all">Tous formats</option>
-                  <option value="vidéo">Vidéo / Reel</option>
-                  <option value="image">Image / Statut</option>
-                  <option value="carrousel">Carrousel</option>
-                </select>
-
-                <select
-                  value={diffusionFilter}
-                  onChange={(e) => setDiffusionFilter(e.target.value)}
-                  className="rpt-input py-1.5"
-                >
-                  <option value="all">Organique + Sponsorisé</option>
-                  <option value="organique">Organique uniquement</option>
-                  <option value="sponsorisé">Sponsorisé uniquement</option>
-                </select>
-
-                {/* Recherche globale */}
-                <div className="relative flex-1 min-w-[180px]">
-                  <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Rechercher sujet, campagne..."
-                    className="rpt-input w-full pl-8 py-1.5"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  title="Réinitialiser tous les filtres"
-                  className="p-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] text-slate-400 hover:text-white cursor-pointer"
-                >
-                  <RotateCcw size={14} />
-                </button>
-              </div>
+          <button
+            type="button"
+            onClick={() => setShowFiltersBar((v) => !v)}
+            className="px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+          >
+            <SlidersHorizontal size={13} className="text-[#FF7900]" />
+            <span>{showFiltersBar ? 'Masquer filtres' : 'Filtres'}</span>
+            {activeFiltersCount > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full bg-[#FF7900] text-white text-[10px] font-bold rpt-num">
+                {activeFiltersCount}
+              </span>
             )}
-          </header>
-
-          {/* Contenu dynamique de la section active */}
-          <main ref={captureRef} className="flex-1 p-4 sm:p-6 lg:p-7 overflow-y-auto">
-            {showLegacyRequests ? (
-              <div className="space-y-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowLegacyRequests(false);
-                    setSelectedLegacyReportId(null);
-                  }}
-                  className="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-bold text-white inline-flex items-center gap-2 cursor-pointer"
-                >
-                  <ArrowLeft size={14} />
-                  <span>Retour au Studio Administration &amp; Import</span>
-                </button>
-                <div className="bg-white text-slate-900 rounded-xl p-5">
-                  {selectedLegacyReport ? (
-                    <ReportDetailView
-                      report={selectedLegacyReport}
-                      currentUser={user}
-                      isAgency={activeRole !== 'client'}
-                      onBack={() => setSelectedLegacyReportId(null)}
-                      onUpdateStatus={updateReportStatus}
-                      onAddComment={addReportComment}
-                      onAddSpeech={addReportSpeech}
-                      onUpdateData={updateReportData}
-                      onOpenExport={() => setIsExportModalOpen(true)}
-                    />
-                  ) : (
-                    <ReportRequestsTable
-                      reports={legacyReports}
-                      onSelectReport={(r) => setSelectedLegacyReportId(r.id)}
-                      onDeleteReport={deleteReport}
-                      onCreateNew={() => setIsNewRequestOpen(true)}
-                      isAgency={activeRole !== 'client'}
-                    />
-                  )}
-                </div>
-              </div>
-            ) : (
-              <>
-                {activeSection === 'overview' && (
-                  <ReportOverviewSection
-                    meta={activeMeta}
-                    timeline={HISTORICAL_TIMELINE}
-                    orangeFb={ORANGE_FB_WEEKLY}
-                    orangeMoney={ORANGE_MONEY_DATA}
-                    orangeBusiness={ORANGE_BUSINESS_DATA}
-                    sponsoring={liveSponsoringData}
-                    benchmarkFb={BENCHMARK_FACEBOOK}
-                    onNavigate={(secId) => setActiveSection(secId)}
-                    onOpenExport={() => setIsExportModalOpen(true)}
-                  />
-                )}
-
-                {activeSection === 'followers' && (
-                  <ReportFollowersSection
-                    platforms={FOLLOWERS_PLATFORMS}
-                    leaderCards={FOLLOWERS_LEADERS_CARDS}
-                    timeline={HISTORICAL_TIMELINE}
-                    brandFilter={brandFilter}
-                  />
-                )}
-
-                {activeSection === 'orange_fb' && (
-                  <ReportOrangeFbSection
-                    data={ORANGE_FB_WEEKLY}
-                    searchQuery={searchQuery}
-                    contentTypeFilter={contentTypeFilter}
-                    diffusionFilter={diffusionFilter}
-                  />
-                )}
-
-                {activeSection === 'benchmark' && (
-                  <ReportBenchmarkSection
-                    data={BENCHMARK_FACEBOOK}
-                    competitorFilter={competitorFilter}
-                  />
-                )}
-
-                {activeSection === 'other_platforms' && (
-                  <ReportOtherPlatformsSection
-                    data={OTHER_PLATFORMS_BENCHMARK}
-                    platformFilter={platformFilter}
-                  />
-                )}
-
-                {activeSection === 'orange_money' && (
-                  <ReportOrangeMoneySection data={ORANGE_MONEY_DATA} />
-                )}
-
-                {activeSection === 'orange_business' && (
-                  <ReportOrangeBusinessSection data={ORANGE_BUSINESS_DATA} />
-                )}
-
-                {activeSection === 'sponsoring' && (
-                  <ReportSponsoringSection
-                    data={liveSponsoringData}
-                    searchQuery={searchQuery}
-                    brandFilter={brandFilter}
-                  />
-                )}
-
-                {activeSection === 'insights' && (
-                  <ReportStrategicInsightsSection
-                    insightsMap={insightsMap}
-                    onUpdateInsight={handleUpdateInsight}
-                    onToggleValidateInsight={handleToggleValidateInsight}
-                    activeRole={activeRole}
-                    periodLabel={activeMeta.periodLabel}
-                    datasetSnapshot={{
-                      orangeFbSummary: ORANGE_FB_WEEKLY.metrics,
-                      orangeFbTopics: ORANGE_FB_WEEKLY.topics,
-                      benchmarkFb: BENCHMARK_FACEBOOK.operators,
-                      otherPlatforms: OTHER_PLATFORMS_BENCHMARK.platforms,
-                      orangeMoney: ORANGE_MONEY_DATA.weeklyMetrics,
-                      orangeBusiness: ORANGE_BUSINESS_DATA.linkedinWeekly,
-                      sponsoringSummary: liveSponsoringData.telcoSummary,
-                    }}
-                  />
-                )}
-
-                {activeSection === 'exports' && (
-                  <ReportExportCenterModal
-                    isOpen={true}
-                    inlineMode={true}
-                    onClose={() => {}}
-                    dataset={datasetBundle}
-                    insightsMap={insightsMap}
-                    captureRef={captureRef}
-                  />
-                )}
-
-                {activeSection === 'admin' && (
-                  <ReportAdminImportSection
-                    activeRole={activeRole}
-                    onChangeRole={setActiveRole}
-                    onAddSponsoringCampaign={handleAddSponsoringCampaign}
-                    onImportBatchRows={handleImportBatchRows}
-                    importHistory={importHistory}
-                    onOpenLegacyRequests={() => setShowLegacyRequests(true)}
-                  />
-                )}
-              </>
-            )}
-          </main>
+          </button>
         </div>
+
+        {/* Multi-criteria Filters Row */}
+        {showFiltersBar && (
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-1.5 bg-white border border-slate-300 rounded-lg px-2.5 h-10 min-w-[220px]">
+              <Calendar size={14} className="text-[#FF7900] shrink-0" />
+              <select
+                value={periodMode}
+                onChange={(e) => setPeriodMode(e.target.value)}
+                className="bg-transparent text-xs font-medium text-slate-800 outline-none cursor-pointer w-full"
+              >
+                <option value="semaine_w47">Semaine 16–22 nov. 2026 (S47)</option>
+                <option value="semaine_w46">Semaine 9–15 nov. 2026 (S46)</option>
+                <option value="mois_nov">Mois — Novembre 2026</option>
+                <option value="trimestre_q4">Trimestre — Q4 2026</option>
+                <option value="custom">Plage personnalisée</option>
+              </select>
+            </div>
+
+            {periodMode === 'custom' && (
+              <div className="flex items-center gap-1.5 text-xs">
+                <input
+                  type="date"
+                  value={customDateStart}
+                  onChange={(e) => setCustomDateStart(e.target.value)}
+                  className="rpt-input h-10"
+                />
+                <span className="text-slate-400">→</span>
+                <input
+                  type="date"
+                  value={customDateEnd}
+                  onChange={(e) => setCustomDateEnd(e.target.value)}
+                  className="rpt-input h-10"
+                />
+              </div>
+            )}
+
+            <select
+              value={brandFilter}
+              onChange={(e) => handleBrandFilterChange(e.target.value)}
+              className="rpt-input h-10"
+            >
+              <option value="all">Toutes les entités (Orange)</option>
+              <option value="orange_telco">Orange Cameroun (TELCO)</option>
+              <option value="orange_money">Orange Money</option>
+              <option value="orange_business">Orange Business</option>
+            </select>
+
+            <select
+              value={platformFilter}
+              onChange={(e) => handlePlatformFilterChange(e.target.value)}
+              className="rpt-input h-10"
+            >
+              <option value="all">Tous réseaux sociaux</option>
+              <option value="facebook">Facebook</option>
+              <option value="instagram">Instagram</option>
+              <option value="tiktok">TikTok</option>
+              <option value="linkedin">LinkedIn</option>
+              <option value="youtube">YouTube</option>
+              <option value="x">X (Twitter)</option>
+            </select>
+
+            <select
+              value={competitorFilter}
+              onChange={(e) => setCompetitorFilter(e.target.value)}
+              className="rpt-input h-10"
+            >
+              <option value="all">Tous concurrents</option>
+              <option value="mtn">MTN / MoMo / MTN Business</option>
+              <option value="camtel">CAMTEL / Blue</option>
+            </select>
+
+            <select
+              value={contentTypeFilter}
+              onChange={(e) => setContentTypeFilter(e.target.value)}
+              className="rpt-input h-10"
+            >
+              <option value="all">Tous formats</option>
+              <option value="vidéo">Vidéo / Reel</option>
+              <option value="image">Image / Statut</option>
+              <option value="carrousel">Carrousel</option>
+            </select>
+
+            <select
+              value={diffusionFilter}
+              onChange={(e) => setDiffusionFilter(e.target.value)}
+              className="rpt-input h-10"
+            >
+              <option value="all">Organique + Sponsorisé</option>
+              <option value="organique">Organique uniquement</option>
+              <option value="sponsorisé">Sponsorisé uniquement</option>
+            </select>
+
+            <div className="relative flex-1 min-w-[200px]">
+              <Search
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Rechercher sujet, campagne..."
+                className="rpt-input w-full pl-9 h-10"
+              />
+            </div>
+
+            {activeFiltersCount > 0 && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                title="Réinitialiser tous les filtres"
+                className="h-10 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <RotateCcw size={13} />
+                <span>Réinitialiser</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Modal global d'export accessible depuis n'importe quelle rubrique */}
+      {/* ─── 5. CONTENU DYNAMIQUE DE LA SECTION ACTIVE ─── */}
+      <div ref={captureRef}>
+        {showLegacyRequests ? (
+          <div className="space-y-4">
+            <button
+              type="button"
+              onClick={() => {
+                setShowLegacyRequests(false);
+                setSelectedLegacyReportId(null);
+              }}
+              className="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-xs font-bold text-slate-800 inline-flex items-center gap-2 cursor-pointer"
+            >
+              <ArrowLeft size={14} />
+              <span>Retour au Studio Administration &amp; Import</span>
+            </button>
+            <div className="rpt-card p-5">
+              {selectedLegacyReport ? (
+                <ReportDetailView
+                  report={selectedLegacyReport}
+                  currentUser={user}
+                  isAgency={activeRole !== 'client'}
+                  onBack={() => setSelectedLegacyReportId(null)}
+                  onUpdateStatus={updateReportStatus}
+                  onAddComment={addReportComment}
+                  onAddSpeech={addReportSpeech}
+                  onUpdateData={updateReportData}
+                  onOpenExport={() => setIsExportModalOpen(true)}
+                />
+              ) : (
+                <ReportRequestsTable
+                  reports={legacyReports}
+                  onSelectReport={(r) => setSelectedLegacyReportId(r.id)}
+                  onDeleteReport={deleteReport}
+                  onCreateNew={() => setIsNewRequestOpen(true)}
+                  isAgency={activeRole !== 'client'}
+                />
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {activeSection === 'overview' && (
+              <ReportOverviewSection
+                meta={activeMeta}
+                timeline={HISTORICAL_TIMELINE}
+                orangeFb={ORANGE_FB_WEEKLY}
+                orangeMoney={ORANGE_MONEY_DATA}
+                orangeBusiness={ORANGE_BUSINESS_DATA}
+                sponsoring={liveSponsoringData}
+                benchmarkFb={BENCHMARK_FACEBOOK}
+                compareMode={compareMode}
+                onNavigate={(secId) => setActiveSection(secId)}
+              />
+            )}
+
+            {activeSection === 'followers' && (
+              <ReportFollowersSection
+                platforms={FOLLOWERS_PLATFORMS}
+                leaderCards={FOLLOWERS_LEADERS_CARDS}
+                timeline={HISTORICAL_TIMELINE}
+                brandFilter={brandFilter}
+              />
+            )}
+
+            {activeSection === 'orange_fb' && (
+              <ReportOrangeFbSection
+                data={ORANGE_FB_WEEKLY}
+                searchQuery={searchQuery}
+                contentTypeFilter={contentTypeFilter}
+                diffusionFilter={diffusionFilter}
+              />
+            )}
+
+            {activeSection === 'benchmark' && (
+              <ReportBenchmarkSection
+                data={BENCHMARK_FACEBOOK}
+                competitorFilter={competitorFilter}
+              />
+            )}
+
+            {activeSection === 'other_platforms' && (
+              <ReportOtherPlatformsSection
+                data={OTHER_PLATFORMS_BENCHMARK}
+                platformFilter={platformFilter}
+              />
+            )}
+
+            {activeSection === 'orange_money' && (
+              <ReportOrangeMoneySection data={ORANGE_MONEY_DATA} />
+            )}
+
+            {activeSection === 'orange_business' && (
+              <ReportOrangeBusinessSection data={ORANGE_BUSINESS_DATA} />
+            )}
+
+            {activeSection === 'sponsoring' && (
+              <ReportSponsoringSection
+                data={liveSponsoringData}
+                searchQuery={searchQuery}
+                brandFilter={brandFilter}
+              />
+            )}
+
+            {activeSection === 'insights' && (
+              <ReportStrategicInsightsSection
+                insightsMap={insightsMap}
+                onUpdateInsight={handleUpdateInsight}
+                onToggleValidateInsight={handleToggleValidateInsight}
+                activeRole={activeRole}
+                periodLabel={activeMeta.periodLabel}
+                datasetSnapshot={{
+                  orangeFbSummary: ORANGE_FB_WEEKLY.metrics,
+                  orangeFbTopics: ORANGE_FB_WEEKLY.topics,
+                  benchmarkFb: BENCHMARK_FACEBOOK.operators,
+                  otherPlatforms: OTHER_PLATFORMS_BENCHMARK.platforms,
+                  orangeMoney: ORANGE_MONEY_DATA.weeklyMetrics,
+                  orangeBusiness: ORANGE_BUSINESS_DATA.linkedinWeekly,
+                  sponsoringSummary: liveSponsoringData.telcoSummary,
+                }}
+              />
+            )}
+
+            {activeSection === 'exports' && (
+              <ReportExportCenterModal
+                isOpen={true}
+                inlineMode={true}
+                onClose={() => {}}
+                dataset={datasetBundle}
+                insightsMap={insightsMap}
+                captureRef={captureRef}
+              />
+            )}
+
+            {activeSection === 'admin' && (
+              <ReportAdminImportSection
+                activeRole={activeRole}
+                onChangeRole={setActiveRole}
+                onAddSponsoringCampaign={handleAddSponsoringCampaign}
+                onImportBatchRows={handleImportBatchRows}
+                importHistory={importHistory}
+                onOpenLegacyRequests={() => setShowLegacyRequests(true)}
+              />
+            )}
+          </>
+        )}
+      </div>
+
+      {/* Modal global d'export */}
       <ReportExportCenterModal
         isOpen={isExportModalOpen}
         onClose={() => setIsExportModalOpen(false)}

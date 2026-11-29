@@ -105,7 +105,7 @@ export default function ReportStrategicInsightsSection({
   };
 
   return (
-    <div className="space-y-6 animate-fade">
+    <div className="space-y-5 animate-fade">
       <SectionHeader
         eyebrow="Intelligence & Recommandations · Section 6"
         title="Analyses & Insights Stratégiques"
@@ -140,15 +140,18 @@ export default function ReportStrategicInsightsSection({
                 setIsEditing(false);
                 setAiStatusMsg(null);
               }}
-              className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition-all cursor-pointer flex items-center gap-2 ${
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold border transition-all cursor-pointer flex items-center gap-2 ${
                 isActive
-                  ? 'bg-[#FF7900]/15 border-[#FF7900] text-white'
-                  : 'bg-[#131722] border-white/[0.08] text-slate-400 hover:text-white'
+                  ? 'bg-[#FF7900] border-[#FF7900] text-white shadow-xs'
+                  : 'bg-white border-slate-200 text-slate-700 hover:border-[#FF7900]'
               }`}
             >
               <span>{item.sectionTitle}</span>
               {item.status === 'validated' && (
-                <CheckCircle2 size={12} className="text-emerald-400 shrink-0" />
+                <CheckCircle2
+                  size={12}
+                  className={isActive ? 'text-white shrink-0' : 'text-emerald-600 shrink-0'}
+                />
               )}
             </button>
           );
@@ -158,7 +161,7 @@ export default function ReportStrategicInsightsSection({
       {/* Prompt optionnel pour question ciblée */}
       {canEdit && (
         <div className="rpt-card p-3.5 flex flex-col sm:flex-row gap-2.5 items-center">
-          <div className="flex items-center gap-2 text-xs text-slate-400 shrink-0">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 shrink-0">
             <Brain size={15} className="text-[#FF7900]" />
             <span>Orientation IA :</span>
           </div>
@@ -173,7 +176,7 @@ export default function ReportStrategicInsightsSection({
             type="button"
             onClick={handleAskGemini}
             disabled={isGenerating}
-            className="px-3.5 py-2 rounded-lg bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer shrink-0"
+            className="px-3.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white flex items-center gap-1.5 cursor-pointer shrink-0"
           >
             <Send size={13} />
             <span>Analyser</span>
@@ -183,12 +186,12 @@ export default function ReportStrategicInsightsSection({
 
       {aiStatusMsg && (
         <div
-          className={`p-3 rounded-lg border text-xs ${
+          className={`p-3 rounded-lg border text-xs font-medium ${
             aiStatusMsg.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
               : aiStatusMsg.type === 'warning'
-              ? 'bg-amber-500/10 border-amber-500/25 text-amber-200'
-              : 'bg-rose-500/10 border-rose-500/25 text-rose-300'
+              ? 'bg-amber-50 border-amber-200 text-amber-800'
+              : 'bg-rose-50 border-rose-200 text-rose-800'
           }`}
         >
           {aiStatusMsg.text}
@@ -197,17 +200,17 @@ export default function ReportStrategicInsightsSection({
 
       {/* Fiche structurée */}
       <div className="rpt-card p-6 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-white/[0.08]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF7900]">
               Fiche Analytique · {current.author || 'Équipe McCann Douala'}
             </div>
-            <h3 className="rpt-display text-2xl font-extrabold uppercase text-white mt-0.5">
+            <h3 className="rpt-display text-2xl font-extrabold uppercase text-slate-900 mt-0.5">
               {current.sectionTitle}
             </h3>
-            <div className="text-[11px] text-slate-400 mt-0.5">
+            <div className="text-[11px] text-slate-500 mt-0.5">
               Dernière mise à jour : {current.updatedAt || '2026-11-23'} · Statut :{' '}
-              <span className={current.status === 'validated' ? 'text-emerald-400 font-semibold' : 'text-amber-400 font-semibold'}>
+              <span className={current.status === 'validated' ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold'}>
                 {current.status === 'validated' ? 'Validé pour diffusion client' : 'Brouillon en revue'}
               </span>
             </div>
@@ -220,8 +223,8 @@ export default function ReportStrategicInsightsSection({
                 onClick={() => onToggleValidateInsight(selectedKey)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold border flex items-center gap-1.5 cursor-pointer transition-colors ${
                   current.status === 'validated'
-                    ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-                    : 'bg-white/5 border-white/15 text-slate-200 hover:border-emerald-500/40'
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                    : 'bg-white border-slate-300 text-slate-700 hover:border-emerald-500'
                 }`}
               >
                 <ShieldCheck size={14} />
@@ -233,7 +236,7 @@ export default function ReportStrategicInsightsSection({
               <button
                 type="button"
                 onClick={startEdit}
-                className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs font-semibold text-slate-800 flex items-center gap-1.5 cursor-pointer"
               >
                 <Edit3 size={13} />
                 <span>Modifier le texte</span>
@@ -245,7 +248,7 @@ export default function ReportStrategicInsightsSection({
         {isEditing && draft ? (
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1">1. Observation factuelle (Faits mesurés)</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">1. Observation factuelle (Faits mesurés)</label>
               <textarea
                 rows={3}
                 value={draft.observation}
@@ -256,7 +259,7 @@ export default function ReportStrategicInsightsSection({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">2. Évolutions notables (1 ligne par point)</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">2. Évolutions notables (1 ligne par point)</label>
                 <textarea
                   rows={4}
                   value={draft.evolutions}
@@ -265,7 +268,7 @@ export default function ReportStrategicInsightsSection({
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">3. Facteurs explicatifs (Hypothèses)</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">3. Facteurs explicatifs (Hypothèses)</label>
                 <textarea
                   rows={4}
                   value={draft.explanatoryFactors}
@@ -274,7 +277,7 @@ export default function ReportStrategicInsightsSection({
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">4. Signaux de vigilance</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">4. Signaux de vigilance</label>
                 <textarea
                   rows={4}
                   value={draft.vigilanceSignals}
@@ -283,7 +286,7 @@ export default function ReportStrategicInsightsSection({
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">5. Opportunités</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">5. Opportunités</label>
                 <textarea
                   rows={4}
                   value={draft.opportunities}
@@ -310,7 +313,7 @@ export default function ReportStrategicInsightsSection({
                   setIsEditing(false);
                   setDraft(null);
                 }}
-                className="px-4 py-2 rounded-lg bg-white/5 text-slate-300 text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold cursor-pointer"
               >
                 Annuler
               </button>
@@ -330,60 +333,60 @@ export default function ReportStrategicInsightsSection({
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF7900] mb-1.5">
                 1. Observation Factuelle (Données Mesurées)
               </div>
-              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">{current.observation}</p>
+              <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">{current.observation}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="rpt-subpanel p-4 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-blue-400">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-blue-700">
                   2. Évolutions Mesurées
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-300">
+                <ul className="space-y-1.5 text-xs text-slate-700">
                   {(current.evolutions || []).map((it, i) => (
-                    <li key={i} className="flex items-start gap-2"><span className="text-blue-400">•</span><span>{it}</span></li>
+                    <li key={i} className="flex items-start gap-2"><span className="text-blue-600 font-bold">•</span><span>{it}</span></li>
                   ))}
                 </ul>
               </div>
 
               <div className="rpt-subpanel p-4 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                  <Compass size={13} className="text-slate-400" /> 3. Facteurs Explicatifs (Hypothèses)
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                  <Compass size={13} className="text-slate-500" /> 3. Facteurs Explicatifs (Hypothèses)
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-300">
+                <ul className="space-y-1.5 text-xs text-slate-700">
                   {(current.explanatoryFactors || []).map((it, i) => (
-                    <li key={i} className="flex items-start gap-2"><span className="text-slate-500">•</span><span>{it}</span></li>
+                    <li key={i} className="flex items-start gap-2"><span className="text-slate-400 font-bold">•</span><span>{it}</span></li>
                   ))}
                 </ul>
               </div>
 
               <div className="rpt-subpanel p-4 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
                   <AlertTriangle size={13} /> 4. Signaux de Vigilance
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-300">
+                <ul className="space-y-1.5 text-xs text-slate-700">
                   {(current.vigilanceSignals || []).map((it, i) => (
-                    <li key={i} className="flex items-start gap-2"><span className="text-rose-400">•</span><span>{it}</span></li>
+                    <li key={i} className="flex items-start gap-2"><span className="text-rose-600 font-bold">•</span><span>{it}</span></li>
                   ))}
                 </ul>
               </div>
 
               <div className="rpt-subpanel p-4 space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 flex items-center gap-1.5">
                   <Lightbulb size={13} /> 5. Opportunités Identifiées
                 </div>
-                <ul className="space-y-1.5 text-xs text-slate-300">
+                <ul className="space-y-1.5 text-xs text-slate-700">
                   {(current.opportunities || []).map((it, i) => (
-                    <li key={i} className="flex items-start gap-2"><span className="text-emerald-400">•</span><span>{it}</span></li>
+                    <li key={i} className="flex items-start gap-2"><span className="text-emerald-600 font-bold">•</span><span>{it}</span></li>
                   ))}
                 </ul>
               </div>
             </div>
 
-            <div className="rpt-subpanel p-4 space-y-2 border border-[#FF7900]/25 bg-[#FF7900]/[0.05]">
+            <div className="p-4 rounded-xl space-y-2 border border-orange-200 bg-[#FFF8F2]">
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#FF7900]">
                 6. Recommandations Opérationnelles McCann
               </div>
-              <ul className="space-y-1.5 text-xs sm:text-[13px] text-white">
+              <ul className="space-y-1.5 text-xs sm:text-[13px] text-slate-900">
                 {(current.recommendations || []).map((it, i) => (
                   <li key={i} className="flex items-start gap-2"><span className="text-[#FF7900] font-bold">→</span><span>{it}</span></li>
                 ))}
