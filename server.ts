@@ -306,6 +306,115 @@ app.post("/api/ai/generate-title", async (req, res) => {
   }
 });
 
+// Structured Strategic Insights endpoint for Reporting & Insights module (server-side Gemini API)
+app.post("/api/reports/ai-insights", async (req, res) => {
+  const {
+    sectionId = "global",
+    sectionTitle = "Vue d'ensemble",
+    periodLabel = "Semaine du 16 au 22 novembre 2026",
+    metricsSnapshot = {},
+    customPrompt = "",
+  } = req.body || {};
+
+  if (typeof sectionId !== "string" || typeof sectionTitle !== "string") {
+    return res.status(400).json({ error: "Paramètres de requête invalides." });
+  }
+
+  // Sanitize prompt length and extract verified facts from metricsSnapshot
+  const cleanPrompt = String(customPrompt || "").slice(0, 800);
+  const serializedMetrics = JSON.stringify(metricsSnapshot || {}).slice(0, 18000);
+
+  try {
+    const ai = getGeminiClient();
+
+    if (!ai) {
+      return res.json({
+        mode: "deterministic_preview",
+        warning:
+          "Clé API Gemini serveur non configurée dans cet environnement ; synthèse structurée établie uniquement à partir des données mesurées.",
+        insight: {
+          observation: `Données analysées pour « ${sectionTitle} » sur la période ${periodLabel}. Toutes les métriques affichées proviennent directement du jeu de données validé.`,
+          evolutions: [
+            "Consultez les écarts exacts (N vs N-1) dans les cartes KPI et tableaux comparatifs de la section.",
+          ],
+          explanatoryFactors: [
+            "Les variations observées dépendent du volume de publications, de l'activation sponsoring et des prises de parole phares de la période.",
+          ],
+          vigilanceSignals: [
+            "Les indicateurs marqués « Non disponible », « Absent » ou « N/A » ne doivent pas être assimilés à une valeur nulle.",
+          ],
+          opportunities: [
+            "Utilisez le filtre par marque et prise de parole pour identifier les formats à fort taux d'engagement.",
+          ],
+          recommendations: [
+            "Validez manuellement ou complétez cette analyse avant diffusion dans les exports PDF/PowerPoint.",
+          ],
+        },
+      });
+    }
+
+    const systemInstruction = `Tu es le Directeur Stratégie & Data Analytics de l'agence McCann Douala pour le compte Orange Cameroun.
+RÈGLES IMPÉRATIVES DE RIGUEUR ANALYTIQUE :
+1. Réponds exclusivement en français professionnel, synthétique et orienté décision (Comité Marketing / Direction).
+2. N'INVENTE JAMAIS aucun chiffre, pourcentage, date ou fait absent du JSON fourni.
+3. Distingue clairement :
+   - les faits mesurés (observation, évolutions chiffrées issues du JSON),
+   - les hypothèses explicatives (facteurs explicatifs),
+   - les signaux de vigilance et opportunités,
+   - les recommandations opérationnelles concrètes.
+4. Si une donnée est marquée null, "Non disponible", "Absent", "Aucune" ou "N/A", signale-la comme donnée non mesurée et ne l'assimile jamais à 0.
+5. Retourne strictement un objet JSON conforme au schéma demandé.`;
+
+    const userContent = `Section analysée : ${sectionTitle} (ID: ${sectionId})
+Période de référence : ${periodLabel}
+${cleanPrompt ? `Question spécifique de l'équipe : ${cleanPrompt}\n` : ""}
+Données mesurées (source de vérité unique) :
+${serializedMetrics}`;
+
+    const response = await ai.models.generateContent({
+      model: "gemini-4-hydrogen",
+      contents: userContent,
+      config: {
+        systemInstruction,
+        temperature: 0.2,
+        responseMimeType: "application/json",
+        responseSchema: {
+          type: "object",
+          properties: {
+            observation: { type: "string" },
+            evolutions: { type: "array", items: { type: "string" } },
+            explanatoryFactors: { type: "array", items: { type: "string" } },
+            vigilanceSignals: { type: "array", items: { type: "string" } },
+            opportunities: { type: "array", items: { type: "string" } },
+            recommendations: { type: "array", items: { type: "string" } },
+          },
+          required: [
+            "observation",
+            "evolutions",
+            "explanatoryFactors",
+            "vigilanceSignals",
+            "opportunities",
+            "recommendations",
+          ],
+        },
+      },
+    });
+
+    const parsed = JSON.parse(response.text || "{}");
+    return res.json({
+      mode: "gemini",
+      model: "gemini-4-hydrogen",
+      generatedAt: new Date().toISOString(),
+      insight: parsed,
+    });
+  } catch (error: any) {
+    console.error("Report AI Insights Error:", error);
+    return res.status(500).json({
+      error: "Impossible de générer l'analyse IA pour cette section pour le moment.",
+    });
+  }
+});
+
 // Global Semantic Search Endpoint
 app.post("/api/search/semantic", async (req, res) => {
   const { query, documents = [] } = req.body;
